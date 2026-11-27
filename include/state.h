@@ -9,6 +9,11 @@ const char CONN_DOOR        = 'D'; // Ordinary door
 const char CONN_WINDOW      = 'W'; // Window traversal
 const char CONN_LOCKED_DOOR = 'L'; // Locked door (requires Master Key)
 const char CONN_SOLID_WALL  = '#'; // Wall partition (impassable)
+const char CONN_LIFT_1      = '1'; //Lift 1 (Self-defined)
+const char CONN_LIFT_2      = '2'; //Lift 2 (Self-defined)
+const char CONN_STAIRCASE_1 = 'A'; //Staircase 1 (Self-defined)
+const char CONN_STAIRCASE_2 = 'B'; //Staircase 2 (Self-defined)
+const char CONN_STAIRCASE_3 = 'C'; //Staircase 3 (Self-defines)
 
 // Entity / Item Character Symbols (Stored in 2D/3D char arrays)
 const char ENT_NONE             = ' ';
