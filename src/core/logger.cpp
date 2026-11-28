@@ -2,7 +2,6 @@
 #include "util.h"
 #include <iostream>
 #include <fstream>
-#include <cstring>
 
 bool saveGameStateToFile(const char* filename,
                          int playerFloor, int playerRoom,
@@ -12,34 +11,34 @@ bool saveGameStateToFile(const char* filename,
                          const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                          const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-    // file for writing
+    //Opening file for writing
     std::ofstream file(filename);
     if (!file.is_open())
     {
         return false;
     }
 
-    // player position as 1-based values
+    //Writing player position as 1-based values
     file << "playerFloor = " << (playerFloor + 1) << "\n";
     file << "playerRoom = "  << (playerRoom  + 1) << "\n";
 
-    // resource values
+    //Writing resource values
     file << "energy = "             << energy             << "\n";
     file << "time = "               << time               << "\n";
     file << "score = "              << score              << "\n";
     file << "emergencyTripsLeft = " << emergencyTripsLeft << "\n";
 
-    // inventory symbols on one line
+    //Writing inventory symbols on one line
     file << "inventory = ";
     for (int i = 0; i < inventoryCount; i++)
         file << inventory[i];
     file << "\n";
 
-    // objective as index and 0 or 1
+    //Writing each objective as index and 0 or 1
     for (int i = 0; i < NUM_OBJECTIVES; i++)
         file << "objective = " << i << " " << (objectives[i] ? 1 : 0) << "\n";
 
-    // room entities floor by floor room by room
+    //Writing room entities floor by floor room by room
     for (int f = 0; f < NUM_FLOORS; f++)
     {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++)
@@ -63,7 +62,7 @@ bool loadGameStateFromFile(const char* filename,
                            char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-    // file for reading
+    //Opening file for reading
     std::ifstream file(filename);
     if (!file.is_open())
     {
@@ -80,8 +79,8 @@ bool loadGameStateFromFile(const char* filename,
         if (line[0] == '\0' || line[0] == '#')
             continue;
 
-        //Splitting at = to get key and value
-        char* eq = strchr(line, '=');
+        //Finding = to split key and value using our own function
+        char* eq = stringFindChar(line, '=');
         if (!eq) continue;
 
         *eq = '\0';
@@ -93,28 +92,28 @@ bool loadGameStateFromFile(const char* filename,
 
         //Matching keys and assigning values
         if (stringEquals(key, "playerFloor"))
-            playerFloor = clampInt(atoi(value) - 1, 0, NUM_FLOORS - 1);
+            playerFloor = clampInt(stringToInt(value) - 1, 0, NUM_FLOORS - 1);
 
         else if (stringEquals(key, "playerRoom"))
-            playerRoom = clampInt(atoi(value) - 1, 0, ROOMS_PER_FLOOR - 1);
+            playerRoom = clampInt(stringToInt(value) - 1, 0, ROOMS_PER_FLOOR - 1);
 
         else if (stringEquals(key, "energy"))
-            energy = clampInt(atoi(value), 0, MAX_ENERGY);
+            energy = clampInt(stringToInt(value), 0, MAX_ENERGY);
 
         else if (stringEquals(key, "time"))
-            time = clampInt(atoi(value), 0, MAX_TIME);
+            time = clampInt(stringToInt(value), 0, MAX_TIME);
 
         else if (stringEquals(key, "score"))
-            score = atoi(value);
+            score = stringToInt(value);
 
         else if (stringEquals(key, "emergencyTripsLeft"))
-            emergencyTripsLeft = clampInt(atoi(value), 0, 10);
+            emergencyTripsLeft = clampInt(stringToInt(value), 0, 10);
 
         else if (stringEquals(key, "inventory"))
         {
-            //Read inventory symbols from value string
+            //Reading inventory symbols from value string
             inventoryCount = 0;
-            int vlen = (int)strlen(value);
+            int vlen = stringLength(value);
             for (int i = 0; i < vlen && inventoryCount < MAX_INVENTORY_CAPACITY; i++)
             {
                 if (value[i] != ' ')
@@ -124,15 +123,16 @@ bool loadGameStateFromFile(const char* filename,
                 }
             }
         }
-else if (stringEquals(key, "objective"))
+
+        else if (stringEquals(key, "objective"))
         {
-            // index then 0 or 1
+            //Format is: index then 0 or 1
             char* p = value;
             while (*p == ' ') p++;
-            int idx = atoi(p);
+            int idx = stringToInt(p);
             while (*p >= '0' && *p <= '9') p++;
             while (*p == ' ') p++;
-            int val = atoi(p);
+            int val = stringToInt(p);
 
             if (idx >= 0 && idx < NUM_OBJECTIVES)
                 objectives[idx] = (val != 0);
@@ -140,16 +140,16 @@ else if (stringEquals(key, "objective"))
 
         else if (stringEquals(key, "room"))
         {
-            //floor, room, entitysymbols
+            //Format is: floor room entitysymbols
             char* p = value;
             while (*p == ' ') p++;
-            int f = atoi(p) - 1;
+            int f = stringToInt(p) - 1;
             while (*p >= '0' && *p <= '9') p++;
             while (*p == ' ') p++;
-            int r = atoi(p) - 1;
+            int r = stringToInt(p) - 1;
             while (*p >= '0' && *p <= '9') p++;
 
-            //Read entity symbols for room
+            //Reading entity symbols for this room
             if (f >= 0 && f < NUM_FLOORS && r >= 0 && r < ROOMS_PER_FLOOR)
             {
                 entityCounts[f][r] = 0;
@@ -174,19 +174,19 @@ void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
                             const bool objectives[NUM_OBJECTIVES], bool victory)
 {
-    // file for writing
+    //Opening file for writing
     std::ofstream file(filename);
     if (!file.is_open())
     {
         return;
     }
 
-    // header
+    //Writing header
     file << "==========================================\n";
     file << "           GAME SUMMARY REPORT\n";
     file << "==========================================\n\n";
 
-    //final result
+    //Writing result
     file << "Result         : " << (victory ? "MISSION SUCCESS" : "MISSION FAILED") << "\n\n";
 
     //Writing final resource values
@@ -194,7 +194,7 @@ void writeGameSummaryReport(const char* filename,
     file << "Energy Left    : " << remainingEnergy << "\n";
     file << "Time Left      : " << remainingTime   << "\n\n";
 
-    // objectives status
+    //Writing objectives status
     const char* objectiveNames[NUM_OBJECTIVES] = {
         "Master Key Collected",
         "Clue Digit 4 Found",
