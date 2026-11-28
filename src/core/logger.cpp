@@ -124,8 +124,7 @@ bool loadGameStateFromFile(const char* filename,
                 }
             }
         }
-
-        else if (stringEquals(key, "objective"))
+else if (stringEquals(key, "objective"))
         {
             // index then 0 or 1
             char* p = value;
