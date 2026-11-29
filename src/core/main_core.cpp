@@ -82,9 +82,9 @@ int main() {
     // end banner
     cout << "===========================================\n";
     if (victory)
-        cout << "     MISSION SUCCESS — WELL DONE!         \n";
+        cout << "     MISSION SUCCESS! WELL DONE!         \n";
     else
-        cout << "     MISSION FAILED — BETTER LUCK NEXT TIME\n";
+        cout << "     MISSION FAILED! BETTER LUCK NEXT TIME\n";
     cout << "===========================================\n";
     cout << "Final Score : " << score  << "\n";
     cout << "Energy Left : " << energy << "\n";

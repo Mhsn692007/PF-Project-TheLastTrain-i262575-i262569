@@ -250,6 +250,8 @@ bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom, int& e
             objectives[OBJ_PASSENGER_RESCUED] = true;
             applyScoreDelta(score, SCORE_RESCUE_PASSENGER);
             removeItem(inventory, inventoryCount, itemSymbol);
+            entityCount = 0;
+            roomEntities[currentFloor - 1][currentRoom - 1][0] = ENT_NONE;
             break;
         case ENT_CAT_CARRIER:
             if (currentFloor != 3 || currentRoom != 3) {

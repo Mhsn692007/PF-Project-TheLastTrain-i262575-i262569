@@ -1,0 +1,29 @@
+==========================================
+           GAME SUMMARY REPORT
+==========================================
+
+Result         : MISSION FAILED
+
+Final Score    : 320
+Energy Left    : 20
+Time Left      : 0
+
+Objectives:
+  Master Key Collected : YES
+  Clue Digit 4 Found : YES
+  Clue Digit 2 Found : YES
+  Clue Digit 7 Found : YES
+  Cabinet Unlocked : YES
+  Train Key Obtained : YES
+  Fuse Collected : YES
+  Fuse Installed : YES
+  Lift Pass Obtained : YES
+  Lift 2 Activated : YES
+  Passenger Rescued : YES
+  Cat Carrier Found : YES
+  Cat Secured : YES
+  Train Prepared : NO
+  Mission Won : NO
+  Mission Failed : YES
+
+==========================================
