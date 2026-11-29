@@ -40,6 +40,9 @@ bool canTraverse(int targetFloor, int targetRoom, char connType, const char inve
     }
     //Handling locked door
     if (connType == CONN_LOCKED_DOOR) {
+        if (targetFloor != 3 || (targetRoom != 1 && targetRoom != 2)) {
+            return false;
+        }
         hasKey = hasItem(inventory, inventoryCount, ENT_MASTER_KEY);
         if (hasKey) {
             return true;

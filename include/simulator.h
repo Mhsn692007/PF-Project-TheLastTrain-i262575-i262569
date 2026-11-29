@@ -16,8 +16,9 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
                        int& currentFloor, int& currentRoom,
                        int& energy, int& time,
                        const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                       const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
-                       int& emergencyTripsLeft, bool lift2Operational);
+                       char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+                       int& emergencyTripsLeft, bool lift2Operational, int& score, bool objectives[NUM_OBJECTIVES],
+                       bool& lockedDoorUnlocked, char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int& entityCount);
 
 bool handleInspectCommand(int currentFloor, int currentRoom,
                           int& energy, int& time,
@@ -35,12 +36,14 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
 bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom,
                       int& energy, int& time, int& score,
                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
-                      bool objectives[NUM_OBJECTIVES]);
+                      bool objectives[NUM_OBJECTIVES], bool& lockedDoorUnlocked, char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int& entityCount);
 
 bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentRoom,
                                 bool objectives[NUM_OBJECTIVES], int& score,
                                 char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                                 int& entityCount);
+
+bool checkVictoryConditions(const bool objectives[NUM_OBJECTIVES], int playerFloor, int playerRoom, const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount);
 
 bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]);
 
