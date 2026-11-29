@@ -2,6 +2,7 @@
 #include "util.h"
 #include <iostream>
 #include <fstream>
+#include <string>
 using namespace std;
 
 // Terminal UI and dashboard rendering using primitive parameters
@@ -41,49 +42,126 @@ void renderRoomDetails(int floor, int room, const char roomEntities[NUM_FLOORS][
     }
 }
 
-void renderAsciiBuilding(int playerFloor, int playerRoom) {
+void renderAsciiBuilding(int playerFloor, int playerRoom, const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], const int entityCount[NUM_FLOORS][ROOMS_PER_FLOOR]
+) {
     printHeader("Building");
     ifstream file("data/building.txt");
     if (!file.is_open()) {
         cout << "Unable to open building map." << endl;
         return;
     }
-    char ch;
-    char label[6];
-    bool hasContent = false;
-    while (file.get(ch)) {
-        if (ch == 'F') {
-            label[0] = ch;
-            for (int i = 1; i <= 4; i++) {
-                label[i] = file.get();
+    string line;
+    while (getline(file, line)) {
+        //Stop reading after the building map
+        if (line.find("D = Ordinary door") == 0) {
+            break;
+        }
+        int labelPositions[ROOMS_PER_FLOOR];
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            labelPositions[r] = -1;
+        }
+        int currentFloor = -1;
+        //Locate room labels in the current line
+        for (int f = 1; f <= NUM_FLOORS; f++) {
+            bool foundFloor = false;
+            for (int r = 1; r <= ROOMS_PER_FLOOR; r++) {
+                string label = "F";
+                label += char('0' + f);
+                label += "-R";
+                label += char('0' + r);
+                size_t position = line.find(label);
+                if (position != string::npos) {
+                    currentFloor = f;
+                    labelPositions[r - 1] = (int)position;
+                    foundFloor = true;
+                }
             }
-            label[5] = '\0';
-            if (((label[1] - '0') == playerFloor) && ((label[4] - '0') == playerRoom)) {
-                cout << "[P]  ";
+            if (foundFloor) {
+                break;
             }
-            else {
-                cout << label;
-            }
+        }
+        //If this line contains no room labels, print normally
+        if (currentFloor == -1) {
+            cout << line << endl;
             continue;
         }
-        if (ch == 'D' && !hasContent) {
-            streampos position = file.tellg();
-            char next1, next2;
-            if (file.get(next1) && file.get(next2)) {
-                if (next1 == ' ' && next2 == '=') {
+        //Replace current player location with [P]
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            if (labelPositions[r] == -1) {
+                continue;
+            }
+            if (currentFloor == playerFloor && r + 1 == playerRoom) {
+                line.replace(labelPositions[r], 5, "[P]  ");
+            }
+        }
+        //Read the entity line immediately below the room labels
+        string entityLine;
+        if (!getline(file, entityLine)) {
+            cout << line << endl;
+            break;
+        }
+        //Ensure entity line is long enough
+        if (entityLine.length() < line.length()) {
+            entityLine.resize(line.length(), ' ');
+        }
+        //Update entities for every room on this floor
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            if (labelPositions[r] == -1) {
+                continue;
+            }
+            //Find room boundaries using the entity line
+            int leftBoundary = -1;
+            int rightBoundary = -1;
+            for (int i = labelPositions[r]; i >= 0; i--) {
+                if (entityLine[i] == '|') {
+                    leftBoundary = i;
                     break;
                 }
             }
-            file.clear();
-            file.seekg(position);
+            for (int i = labelPositions[r]; i < (int)entityLine.length(); i++) {
+                if (entityLine[i] == '|') {
+                    rightBoundary = i;
+                    break;
+                }
+            }
+            if (leftBoundary == -1 || rightBoundary == -1) {
+                continue;
+            }
+            //Clear existing entities inside the room
+            for (int i = leftBoundary + 1; i < rightBoundary; i++) {
+                entityLine[i] = ' ';
+            }
+            //Current entity count
+            int count = entityCount[currentFloor - 1][r];
+            if (count < 0) {
+                count = 0;
+            }
+            if (count > MAX_ENTITIES_PER_ROOM) {
+                count = MAX_ENTITIES_PER_ROOM;
+            }
+            //Construct entity string
+            string entities = "";
+            for (int i = 0; i < count; i++) {
+                if (roomEntities[currentFloor - 1][r][i] != ' ') {
+                    if (!entities.empty()) {
+                        entities += " ";
+                    }
+                    entities += roomEntities[currentFloor - 1][r][i];
+                }
+            }
+            //Centre entities
+            int roomWidth = rightBoundary - leftBoundary - 1;
+            if (!entities.empty() && (int)entities.length() <= roomWidth) {
+                int startPosition = leftBoundary + 1 +
+                    (roomWidth - (int)entities.length()) / 2;
+                for (int i = 0; i < (int)entities.length(); i++) {
+                    entityLine[startPosition + i] = entities[i];
+                }
+            }
         }
-        if (ch == '\n') {
-            hasContent = false;
-        }
-        else if (ch != ' ' && ch != '\t') {
-            hasContent = true;
-        }
-        cout << ch;
+        // Display updated room layout
+        cout << line << endl;
+        cout << entityLine << endl;
     }
     file.close();
 }

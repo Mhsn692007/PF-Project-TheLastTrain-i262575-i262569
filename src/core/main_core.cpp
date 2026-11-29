@@ -1,11 +1,12 @@
 #include "simulator.h"
 #include "level.h"
 #include "logger.h"
+#include "util.h"
 #include "viewer_iface.h"
 #include <iostream>
+using namespace std;
 
-int main()
-{
+int main() {
     // Player state primitives
     int playerFloor        = 1;
     int playerRoom         = 1;
@@ -38,70 +39,57 @@ int main()
     // File paths
     const char* mapFile       = "data/building.txt";
     const char* initStateFile = "data/initial-state.txt";
-    const char* saveFile      = "data/save.txt";
-    const char* reportFile    = "data/report.txt";
+    const char* saveFile      = "out/save.txt";
+    const char* reportFile    = "out/report.txt";
 
     // Load building map from file
     if (!loadBuildingMap(mapFile, horizontalConn, roomEntities, entityCounts))
     {
-        std::cerr << "ERROR: Could not load " << mapFile << "\n";
+        cerr << "ERROR: Could not load " << mapFile << "\n";
         return 1;
     }
 
     // Load initial player state from file
-    if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score,
-                          inventory, inventoryCount, objectives, emergencyTripsLeft))
-    {
-        std::cerr << "WARNING: Could not load " << initStateFile << " — using defaults.\n";
+    if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives, emergencyTripsLeft)) {
+        cerr << "WARNING: Could not load " << initStateFile << " — using defaults.\n";
     }
+    if (playerFloor == 0 && playerRoom == 0) {
+        do {
+            cout << "Select starting room." << endl;
+            cout << "Enter floor (1-5): ";
+            cin >> playerFloor;
+            cout << "Enter room (1-4): ";
+            cin >> playerRoom;
 
-    // Convert 1-based values from file to 0-based for internal use
-    // loadInitialState already handles 
-
+            if (playerFloor < 1 || playerFloor > NUM_FLOORS || playerRoom < 1 || playerRoom > ROOMS_PER_FLOOR || !validateStartingRoom(playerFloor - 1, playerRoom - 1, horizontalConn)) {
+                cout << "Invalid starting room!" << endl;
+                playerFloor = 0;
+                playerRoom = 0;
+            }
+        } while (playerFloor == 0 || playerRoom == 0);
+    }
     // Save initial state so save.txt exists before first render
-    saveGameStateToFile(saveFile,
-                        playerFloor, playerRoom,
-                        energy, time, score,
-                        inventory, inventoryCount,
-                        objectives, emergencyTripsLeft,
-                        roomEntities, entityCounts);
-
+    saveGameStateToFile(saveFile, playerFloor - 1, playerRoom - 1, energy, time, score, inventory, inventoryCount, objectives, emergencyTripsLeft, roomEntities, entityCounts);
     // startup banner
-    std::cout << "===========================================\n";
-    std::cout << "     THE LAST TRAIN - GAME START          \n";
-    std::cout << "===========================================\n";
-
-    //initial dashboard and building state
-    renderDashboard(playerFloor, playerRoom, energy, time, score,
-                    inventory, inventoryCount, emergencyTripsLeft);
-
-    renderAsciiBuilding(playerFloor, playerRoom);
-
-    renderObjectivesChecklist(objectives);
-
+    printHeader("The Last Train Game");
     // main game simulation loop
-    runSimulation(playerFloor, playerRoom, energy, time, score,
-                  inventory, inventoryCount, objectives, emergencyTripsLeft,
-                  horizontalConn, roomEntities, entityCounts);
+    runSimulation(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives, emergencyTripsLeft, horizontalConn, roomEntities, entityCounts);
 
     // Game ended — final summary report
     bool victory = objectives[OBJ_MISSION_WON];
-
-    writeGameSummaryReport(reportFile,
-                           score, energy, time,
-                           objectives, victory);
+    writeGameSummaryReport(reportFile, score, energy, time, objectives, victory);
 
     // end banner
-    std::cout << "===========================================\n";
+    cout << "===========================================\n";
     if (victory)
-        std::cout << "     MISSION SUCCESS — WELL DONE!         \n";
+        cout << "     MISSION SUCCESS — WELL DONE!         \n";
     else
-        std::cout << "     MISSION FAILED — BETTER LUCK NEXT TIME\n";
-    std::cout << "===========================================\n";
-    std::cout << "Final Score : " << score  << "\n";
-    std::cout << "Energy Left : " << energy << "\n";
-    std::cout << "Time Left   : " << time   << "\n";
-    std::cout << "Summary saved to: " << reportFile << "\n";
+        cout << "     MISSION FAILED — BETTER LUCK NEXT TIME\n";
+    cout << "===========================================\n";
+    cout << "Final Score : " << score  << "\n";
+    cout << "Energy Left : " << energy << "\n";
+    cout << "Time Left   : " << time   << "\n";
+    cout << "Summary saved to: " << reportFile << "\n";
 
     return 0;
 }

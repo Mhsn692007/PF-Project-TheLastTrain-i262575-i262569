@@ -1,5 +1,6 @@
 #include "physics.h"
 #include "state.h"
+#include "util.h"
 #include <cstdlib>
 
 // Movement validation and resource adjustments without structures
@@ -90,13 +91,9 @@ bool canTraverse(int targetFloor, int targetRoom, char connType, const char inve
 
 void applyResourceDelta(int& energy, int& time, int deltaEnergy, int deltaTime) {
     time += deltaTime;
-    if (time < 0) {
-        time = 0;
-    }
+    time = clampInt(time, 0, MAX_TIME);
     energy += deltaEnergy;
-    if (energy < 0) {
-        energy = 0;
-    }
+    energy = clampInt(energy, 0, MAX_ENERGY);
 }
 
 void applyScoreDelta(int& score, int deltaScore) {
@@ -130,6 +127,10 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char i
 }
 
 bool removeItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char itemSymbol) {
+    //Validation
+    if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY) {
+        return false;
+    }
     //Loop through entire inventory to find required item
     for (int i = 0; i < inventoryCount; i++) {
         if (inventory[i] == itemSymbol) {

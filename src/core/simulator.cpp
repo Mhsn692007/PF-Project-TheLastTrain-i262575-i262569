@@ -320,7 +320,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
     while (!objectives[OBJ_MISSION_FAILED] && !objectives[OBJ_MISSION_WON]) {
         //Rendering required details
         renderDashboard(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, emergencyTripsLeft);
-        renderAsciiBuilding(playerFloor, playerRoom);
+        renderAsciiBuilding(playerFloor, playerRoom, roomEntities, entityCounts);
         renderRoomDetails(playerFloor, playerRoom, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1]);
         renderObjectivesChecklist(objectives);
         //Checking end conditions
@@ -342,7 +342,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
             cout << "1. Move\n2. Inspect\n3. Collect\n4. Use\n5. Unlock (Only for Cabinet)" << endl;
             cout << "Enter command number: ";
             cin >> choice;
-            if (choice < 1 || choice > 5) {
+            if (choice < 1 || choice > 5 || cin.fail()) {
                 cout << "Incorrect choice. Re-enter!" << endl;
                 continue;
             }
@@ -352,7 +352,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
                     cin >> targetFloor;
                     cout << "Enter target room: ";
                     cin >> targetRoom;
-                    if (!handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom, energy, time, horizontalConn, inventory, inventoryCount, emergencyTripsLeft, objectives[OBJ_LIFT2_ACTIVE], score, objectives, lockedDoorUnlocked, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1])) {
+                    if (cin.fail() || !handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom, energy, time, horizontalConn, inventory, inventoryCount, emergencyTripsLeft, objectives[OBJ_LIFT2_ACTIVE], score, objectives, lockedDoorUnlocked, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1])) {
                         cout << "Incorrect target floor or room!" << endl;
                     }
                     else {
@@ -361,7 +361,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
                     }
                     break;
                 case 2:
-                    if (!handleInspectCommand(playerFloor, playerRoom, energy, time, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1], objectives, score)) {
+                    if (cin.fail() || !handleInspectCommand(playerFloor, playerRoom, energy, time, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1], objectives, score)) {
                         cout << "Inspect failed. Try again!" << endl; 
                     }
                     else {
@@ -372,7 +372,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
                 case 3:
                     cout << "Enter item symbol to collect: ";
                     cin >> itemSymbol;
-                    if (handleCollectCommand(itemSymbol, playerFloor, playerRoom, energy, time, score, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1], inventory, inventoryCount, objectives)) {
+                    if (cin.fail() || handleCollectCommand(itemSymbol, playerFloor, playerRoom, energy, time, score, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1], inventory, inventoryCount, objectives)) {
                         cout << "Collect successful!" << endl;
                         commandSuccess = true;
                     }
@@ -383,7 +383,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
                 case 4:
                     cout << "Enter item symbol to use: ";
                     cin >> itemSymbol;
-                    if (handleUseCommand(itemSymbol, playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives, lockedDoorUnlocked, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1])) {
+                    if (cin.fail() || handleUseCommand(itemSymbol, playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives, lockedDoorUnlocked, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1])) {
                         cout << "Item used successfully!" << endl;
                         commandSuccess = true;
                     }
@@ -395,7 +395,7 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
                     cout << "Enter cabinet code: ";
                     cin.width(sizeof(code));
                     cin >> code;
-                    if (handleUnlockCabinetCommand(code, playerFloor, playerRoom, objectives, score, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1])) {
+                    if (cin.fail() || handleUnlockCabinetCommand(code, playerFloor, playerRoom, objectives, score, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1])) {
                         cout << "Cabinet unlocked!" << endl;
                         commandSuccess = true;
                         removeItem(inventory, inventoryCount, ENT_CLUE_4);

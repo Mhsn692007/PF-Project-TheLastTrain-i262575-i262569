@@ -17,7 +17,7 @@ bool loadInitialState(const char* filename,
 
 bool validateStartingRoom(int startFloor, int startRoom,
                           const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]);
-
+bool isEntity(char ch);
 const char* getEntityName(char entitySymbol);
 
 #endif // LEVEL_H
